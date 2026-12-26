@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  BUSINESS_PERSON
+}
+
+enum PortfolioStatus {
+  PUBLISHED
+  DRAFT
+}
+
+model User {
+  id           String      @id @default(cuid())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         UserRole    @default(BUSINESS_PERSON)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  portfolios   Portfolio[]
+
+  @@index([createdAt])
+}
+
+model Portfolio {
+  id           String          @id @default(cuid())
+  businessName String
+  projectTitle String
+  tagline      String
+  summary      String
+  category     String
+  location     String
+  contactEmail String
+  contactPhone String
+  services     String[]
+  status       PortfolioStatus @default(PUBLISHED)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  ownerId      String
+  owner        User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([category])
+  @@index([ownerId])
+  @@index([status])
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  company   String?
+  category  String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
